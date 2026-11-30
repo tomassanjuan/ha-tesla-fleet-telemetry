@@ -47,6 +47,7 @@ CORE_CONTROLS: dict[str, set[str]] = {
     "climate": {
         "PreconditioningEnabled",
         "HvacLeftTemperatureRequest",
+        "HvacRightTemperatureRequest",
         "ClimateKeeperMode",
         "DefrostForPreconditioning",
         "HvacPower",
