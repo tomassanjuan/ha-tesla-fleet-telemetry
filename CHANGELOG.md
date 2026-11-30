@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `HvacRightTemperatureRequest` is now streamed instantly (1 s, no delta) like the driver-side request, so the passenger setpoint no longer lags in the normal and low telemetry modes.
+- `Rear Inverter DC Voltage` and `Road Grade` now use 0 decimals: the car only reports whole numbers for both, so the extra decimal was false precision.
 - Fixed the Home Assistant deprecation warning about `device_registry.async_get_device` (removal in 2027.8).
 
 - New telemetry entities (all disabled by default): front, rear-left and rear-right drive-unit sensors, slave motor torque command, scheduled departure time, power transfer status, self-driving software version, Cybertruck tonneau sensors, Powershare sensors (Cybertruck and 2026+ Model 3/Y), and Semi tire pressure, park brake, cruise, mass and port sensors.
