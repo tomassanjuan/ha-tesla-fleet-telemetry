@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the Home Assistant deprecation warning about `device_registry.async_get_device` (removal in 2027.8).
+
 - New telemetry entities (all disabled by default): front, rear-left and rear-right drive-unit sensors, slave motor torque command, scheduled departure time, power transfer status, self-driving software version, Cybertruck tonneau sensors, Powershare sensors (Cybertruck and 2026+ Model 3/Y), and Semi tire pressure, park brake, cruise, mass and port sensors.
 - Model-specific entities are created only for the matching vehicle, detected from the car type: Cybertruck-only (tonneau), Semi-only, and rear-left/right motor sensors (Model S, Model X, Cybertruck). Until the model is known they are skipped, and the integration reloads once it is reported. Front-motor sensors can't be detected (no field reports AWD), so RWD cars still get them; leave them disabled.
 - Setup and options: "Hide front drive-unit sensors" and "Hide Powershare sensors" checkboxes, both on by default, so those entities are not created. Untick them to get the entities (e.g. on an AWD car, or if you use Powershare/PCS2).

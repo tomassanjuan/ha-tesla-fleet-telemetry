@@ -86,8 +86,16 @@ def vehicle_model(hass: HomeAssistant, coordinator: TelemetryCoordinator, vin: s
     """
     model = _pretty_model(coordinator.get_field("CarType"))
     if model is None:
-        device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, vin)})
-        model = device.model if device else None
+        # async_get_device is deprecated (identifiers are no longer unique across entries);
+        # scan instead. ponytail: O(devices), fine for a startup-only fallback.
+        model = next(
+            (
+                d.model
+                for d in dr.async_get(hass).devices.values()
+                if (DOMAIN, vin) in d.identifiers
+            ),
+            None,
+        )
     if not model:
         return None
     return "".join(ch for ch in model.lower() if ch.isalnum()) or None
