@@ -137,10 +137,10 @@ class TeslaFirmwareUpdate(CommandEntity, UpdateEntity):
     @property
     def in_progress(self) -> bool:
         """Show update in progress while downloading or installing."""
-        # Prefer the vehicle's explicit flag when this firmware reports it.
-        in_progress_flag = self._update_in_progress_flag
-        if in_progress_flag is not None:
-            return in_progress_flag
+        # The vehicle's flag tracks installation only; it stays False while the
+        # download runs, so it can't veto the percent fields.
+        if self._update_in_progress_flag:
+            return True
         # Progress fields keep reporting 0 when no update is pending; without
         # this gate the entity would sit "in progress" indefinitely.
         if not self._update_pending:

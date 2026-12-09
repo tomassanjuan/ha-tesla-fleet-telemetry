@@ -110,10 +110,12 @@ async def test_update_entity_prefers_vehicle_update_flags(
     assert entity.in_progress is True  # heuristic, no flags yet
 
     coordinator.async_update_field("SoftwareUpdateInProgress", False)
-    assert entity.in_progress is False
+    assert entity.in_progress is True  # flag is install-only; download still counts
+    assert entity.update_percentage == 40
 
     coordinator.async_update_field("SoftwareUpdateAvailable", False)
     assert entity._update_pending is False
+    assert entity.in_progress is False
     assert entity.extra_state_attributes["update_available"] is False
 
     coordinator.async_update_field("SoftwareUpdateInProgress", True)
