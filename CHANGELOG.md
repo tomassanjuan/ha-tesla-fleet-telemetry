@@ -7,6 +7,7 @@
 - `HvacRightTemperatureRequest` is now streamed instantly (1 s, no delta) like the driver-side request, so the passenger setpoint no longer lags in the normal and low telemetry modes.
 - `Rear Inverter DC Voltage` and `Road Grade` now use 0 decimals: the car only reports whole numbers for both, so the extra decimal was false precision.
 - Fixed the Home Assistant deprecation warning about `device_registry.async_get_device` (removal in 2027.8).
+- Fixed the Home Assistant deprecation warning about using `device_registry.devices` as a mapping (removal in 2027.9).
 
 - New telemetry entities (all disabled by default): front, rear-left and rear-right drive-unit sensors, slave motor torque command, scheduled departure time, power transfer status, self-driving software version, Cybertruck tonneau sensors, Powershare sensors (Cybertruck and 2026+ Model 3/Y), and Semi tire pressure, park brake, cruise, mass and port sensors.
 - Model-specific entities are created only for the matching vehicle, detected from the car type: Cybertruck-only (tonneau), Semi-only, and rear-left/right motor sensors (Model S, Model X, Cybertruck). Until the model is known they are skipped, and the integration reloads once it is reported. Front-motor sensors can't be detected (no field reports AWD), so RWD cars still get them; leave them disabled.
