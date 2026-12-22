@@ -76,7 +76,7 @@ def _drive_unit(
     suffix: str, label: str, models: frozenset[str] | None, hide_option: str | None = None
 ) -> tuple[TelemetryEntityDescription, ...]:
     """Drive-unit sensors for one motor (Di*F, Di*REL, Di*RER); disabled by default."""
-    temp = {
+    temp: dict[str, Any] = {
         "native_unit_of_measurement": "°C",
         "device_class": SensorDeviceClass.TEMPERATURE,
         "state_class": SensorStateClass.MEASUREMENT,

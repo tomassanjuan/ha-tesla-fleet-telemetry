@@ -88,10 +88,12 @@ def vehicle_model(hass: HomeAssistant, coordinator: TelemetryCoordinator, vin: s
     if model is None:
         # async_get_device is deprecated (identifiers are no longer unique across entries);
         # scan instead. ponytail: O(devices), fine for a startup-only fallback.
+        registry = dr.async_get(hass)
         model = next(
             (
                 d.model
-                for d in dr.async_get(hass).devices.values()
+                for entry in hass.config_entries.async_entries(DOMAIN)
+                for d in dr.async_entries_for_config_entry(registry, entry.entry_id)
                 if (DOMAIN, vin) in d.identifiers
             ),
             None,
