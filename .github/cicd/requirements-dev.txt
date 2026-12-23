@@ -21,6 +21,9 @@ pytest-asyncio>=1.4.0
 pytest-cov>=7.1.0
 pytest-timeout>=2.4.0
 pytest-homeassistant-custom-component>=0.13.375
+# Must match the bluetooth manifest of the Home Assistant version the line above
+# pulls in; unpinned, pip takes a newer one and every test errors at setup.
+habluetooth==7.1.2
 
 # Code quality
 pre-commit>=4.7.0
