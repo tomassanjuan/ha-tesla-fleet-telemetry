@@ -9,7 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.tesla_fleet_telemetry import command_entity
@@ -121,6 +122,30 @@ async def test_update_entity_prefers_vehicle_update_flags(
     coordinator.async_update_field("SoftwareUpdateInProgress", True)
     assert entity.in_progress is True
     assert entity._update_pending is True
+
+
+async def test_update_install_checks_follow_vehicle_flags(
+    coordinator: TelemetryCoordinator, config_entry: MockConfigEntry
+) -> None:
+    entity = TeslaFirmwareUpdate(coordinator, TEST_VIN, MagicMock(), MagicMock(), config_entry)
+    entity._send_command = AsyncMock()
+    coordinator.async_update_field("Version", "2026.20.1")
+    coordinator.async_update_field("SoftwareUpdateVersion", "2026.26.1")
+    coordinator.async_update_field("SoftwareUpdateDownloadPercentComplete", 100)
+    coordinator.async_update_field("SoftwareUpdateInstallationPercentComplete", 10)
+    assert entity.in_progress is True  # no flags: percent heuristic
+
+    coordinator.async_update_field("SoftwareUpdateInProgress", False)
+    assert entity.in_progress is False  # staged, not installing
+
+    coordinator.async_update_field("SoftwareUpdateAvailable", False)
+    with pytest.raises(ServiceValidationError):
+        await entity.async_install()
+    entity._send_command.assert_not_awaited()
+
+    coordinator.async_update_field("SoftwareUpdateAvailable", True)
+    await entity.async_install()
+    entity._send_command.assert_awaited_once()
 
 
 # --- Coordinator optimizations ---------------------------------------------
@@ -254,6 +279,18 @@ async def test_vehicle_model_filters_descriptions(
     assert not description_applies(ct, model)
     assert not description_applies(FIELD_DEFS["DiStateREL"], model)
     assert description_applies(FIELD_DEFS["DiStateF"], model, show)
+
+
+async def test_vehicle_model_falls_back_to_device_registry(
+    hass: HomeAssistant, coordinator: TelemetryCoordinator, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, TEST_VIN)},
+        model="Model Y",
+    )
+    assert vehicle_model(hass, coordinator, TEST_VIN) == "modely"
 
 
 async def test_hide_options_filter_descriptions(
