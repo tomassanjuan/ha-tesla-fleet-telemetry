@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.tesla_fleet_telemetry import command_entity
@@ -254,6 +255,18 @@ async def test_vehicle_model_filters_descriptions(
     assert not description_applies(ct, model)
     assert not description_applies(FIELD_DEFS["DiStateREL"], model)
     assert description_applies(FIELD_DEFS["DiStateF"], model, show)
+
+
+async def test_vehicle_model_falls_back_to_device_registry(
+    hass: HomeAssistant, coordinator: TelemetryCoordinator, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, TEST_VIN)},
+        model="Model Y",
+    )
+    assert vehicle_model(hass, coordinator, TEST_VIN) == "modely"
 
 
 async def test_hide_options_filter_descriptions(
