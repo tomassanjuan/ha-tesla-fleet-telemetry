@@ -149,7 +149,13 @@ class TeslaFirmwareUpdate(CommandEntity, UpdateEntity):
         installation = self._installation_percent_complete
 
         download_active = download is not None and 0 <= download < 100
-        installation_active = installation is not None and 0 <= installation < 100
+        # The percent can rest below 100 on a staged, idle update, so it only
+        # counts when the vehicle doesn't report the in-progress flag.
+        installation_active = (
+            self._update_in_progress_flag is None
+            and installation is not None
+            and 0 <= installation < 100
+        )
 
         return download_active or installation_active
 
@@ -219,5 +225,7 @@ class TeslaFirmwareUpdate(CommandEntity, UpdateEntity):
                 f"Download in progress ({download}%). "
                 "Wait for download to complete before installing."
             )
+        if self._update_available_flag is False:
+            raise ServiceValidationError("The vehicle reports the update is not ready to install.")
 
         await self.async_schedule_update(offset_sec=300)

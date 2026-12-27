@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed Firmware install failing with "Update installation already in progress" for a downloaded update waiting to be installed. When the vehicle reports `SoftwareUpdateInProgress` as false, a partial installation percentage no longer counts as in progress.
+- Installing before the vehicle reports the update as available now fails with a clear message instead of an `Update_Not_Available` error from the car.
 - Fixed the Firmware update entity hiding the download progress bar. `SoftwareUpdateInProgress` only covers installation and stays false during the download, so it overrode the download percentage. The entity now shows as in progress while downloading, which matches the "Download in progress" install guard.
 
 - `HvacRightTemperatureRequest` is now streamed instantly (1 s, no delta) like the driver-side request, so the passenger setpoint no longer lags in the normal and low telemetry modes.
